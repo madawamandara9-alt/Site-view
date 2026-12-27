@@ -26,7 +26,12 @@ jobs:
         shell: powershell
         run: |
           gdown "1seuOwCNKX0Qfg2QYIiu4FJfpI63IhlyF" -O app.zip
-          Expand-Archive -Path "app.zip" -DestinationPath "./app_folder" -Force
+          
+          # Download වුණු file එකේ size එක check කරනවා
+          Get-Item "app.zip" | Select-Object Name, Length
+          
+          # 7-Zip වලින් extract කරනවා (zip, rar, 7z ඕනේ එකක් වැඩ)
+          7z x app.zip -o"./app_folder" -y
 
       - name: Run Software and Take Screenshot
         shell: powershell
