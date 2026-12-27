@@ -25,7 +25,7 @@ jobs:
       - name: Download and Extract App from Drive
         shell: powershell
         run: |
-          gdown --fuzzy "https://drive.google.com/file/d/1seuOwCNKX0Qfg2QYIiu4FJfpI63IhlyF/view?usp=drivesdk" -O app.zip
+          gdown "1seuOwCNKX0Qfg2QYIiu4FJfpI63IhlyF" -O app.zip
           Expand-Archive -Path "app.zip" -DestinationPath "./app_folder" -Force
 
       - name: Run Software and Take Screenshot
