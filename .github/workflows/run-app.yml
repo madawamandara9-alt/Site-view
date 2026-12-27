@@ -1,0 +1,58 @@
+name: Run Windows App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-app:
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Disable Defender for Workspace
+        shell: powershell
+        run: |
+          Add-MpPreference -ExclusionPath "$env:GITHUB_WORKSPACE"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Required Tools
+        run: pip install gdown pyautogui pillow
+
+      - name: Download and Extract App from Drive
+        shell: powershell
+        run: |
+          gdown --fuzzy "https://drive.google.com/file/d/1seuOwCNKX0Qfg2QYIiu4FJfpI63IhlyF/view?usp=drivesdk" -O app.zip
+          Expand-Archive -Path "app.zip" -DestinationPath "./app_folder" -Force
+
+      - name: Run Software and Take Screenshot
+        shell: powershell
+        run: |
+          $exePath = Get-ChildItem -Path ".\app_folder" -Filter "*.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          
+          Write-Host "Found EXE: $exePath"
+          $process = Start-Process -FilePath $exePath -PassThru
+          
+          # Software එක load වෙන්න තත්පර 20ක් ඉන්නවා
+          Start-Sleep -Seconds 20
+          
+          # Screenshot එකක් ගන්නවා
+          python -c "import pyautogui; pyautogui.screenshot('status.png')"
+          
+          # විනාඩි 5ක් (තත්පර 300ක්) run වෙන්න දෙනවා
+          Start-Sleep -Seconds 300
+          
+          if (!$process.HasExited) {
+            Stop-Process -Id $process.Id -Force
+            Write-Host "Stopped cleanly."
+          }
+
+      - name: Upload Screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: status-screenshot
+          path: status.png
